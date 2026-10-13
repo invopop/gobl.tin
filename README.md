@@ -26,6 +26,7 @@ Each register has its own package and README:
 | [`aeat`](aeat/README.md) | AEAT census, Spain | Spanish NIFs |
 | [`dgfip`](dgfip/README.md) | DGFiP open data, France | French VAT numbers |
 | [`sirene`](sirene/README.md) | Sirene, France | `SIREN` identities |
+| [`hmrc`](hmrc/README.md) | HMRC VAT register, UK | UK VAT numbers |
 
 ## Go package
 
