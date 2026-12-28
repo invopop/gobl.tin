@@ -357,6 +357,11 @@ func TestAddress(t *testing.T) {
 			&org.Address{Street: "Unit 4", StreetExtra: "Riverside Park, Old Road", Locality: "Leeds", Code: "LS1 1AA", Country: "GB"},
 		},
 		{
+			"the HMRC office of a trader with a non-UK address is no address",
+			&address{Line1: "HM REVENUE AND CUSTOMS", Line2: "RUBY HOUSE", Line3: "8 RUBY PLACE", Line4: "ABERDEEN", Postcode: "AB10 1ZP", CountryCode: "GB"},
+			nil,
+		},
+		{
 			"no street and no postcode is no address",
 			&address{CountryCode: "GB"},
 			nil,

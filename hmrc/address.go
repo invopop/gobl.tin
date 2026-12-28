@@ -8,6 +8,10 @@ import (
 	"github.com/invopop/gobl/org"
 )
 
+// hmrcOffice is the first line of the HMRC office address that HMRC gives
+// for a trader with a non-UK address.
+const hmrcOffice = "HM REVENUE AND CUSTOMS"
+
 // address is the address that HMRC holds. Only line1 and countryCode are
 // always present.
 type address struct {
@@ -23,7 +27,8 @@ type address struct {
 // toOrg maps the HMRC address onto a GOBL address. HMRC gives the street
 // part as free lines. The first line is the street. When there are more
 // lines, the last one is the post town, which is the usual order of a UK
-// address, and the lines between them are the extra street part.
+// address, and the lines between them are the extra street part. The HMRC
+// office of a trader with a non-UK address is no address.
 func (a *address) toOrg() *org.Address {
 	if a == nil {
 		return nil
@@ -33,6 +38,9 @@ func (a *address) toOrg() *org.Address {
 		if l = strings.TrimSpace(l); l != "" {
 			lines = append(lines, l)
 		}
+	}
+	if len(lines) > 0 && strings.EqualFold(lines[0], hmrcOffice) {
+		return nil
 	}
 	out := &org.Address{
 		Code:    cbc.Code(strings.TrimSpace(a.Postcode)),
