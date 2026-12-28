@@ -362,6 +362,21 @@ func TestAddress(t *testing.T) {
 			nil,
 		},
 		{
+			"a last line with the country is dropped",
+			&address{Line1: "1 VICTORIA STREET", Line2: "LONDON", Line3: "UNITED KINGDOM", Postcode: "SW1H 0ET", CountryCode: "GB"},
+			&org.Address{Street: "1 VICTORIA STREET", Locality: "LONDON", Code: "SW1H 0ET", Country: "GB"},
+		},
+		{
+			"a last line with the postcode is dropped",
+			&address{Line1: "BUSINESS INNOVATION CENTRE", Line2: "BINLEY BUSINESS PARK", Line3: "COVENTRY", Line4: "CV3 2TX", Postcode: "CV3 2TX", CountryCode: "GB"},
+			&org.Address{Street: "BUSINESS INNOVATION CENTRE", StreetExtra: "BINLEY BUSINESS PARK", Locality: "COVENTRY", Code: "CV3 2TX", Country: "GB"},
+		},
+		{
+			"a single line with the country stays",
+			&address{Line1: "ENGLAND", CountryCode: "GB"},
+			&org.Address{Street: "ENGLAND", Country: "GB"},
+		},
+		{
 			"no street and no postcode is no address",
 			&address{CountryCode: "GB"},
 			nil,

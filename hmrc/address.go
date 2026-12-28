@@ -12,6 +12,13 @@ import (
 // for a trader with a non-UK address.
 const hmrcOffice = "HM REVENUE AND CUSTOMS"
 
+// countryLines are the country names that some traders give as the last
+// address line. The country code already says the country.
+var countryLines = map[string]bool{
+	"UNITED KINGDOM": true, "UK": true, "U.K.": true, "GREAT BRITAIN": true, "GB": true,
+	"ENGLAND": true, "SCOTLAND": true, "WALES": true, "NORTHERN IRELAND": true,
+}
+
 // address is the address that HMRC holds. Only line1 and countryCode are
 // always present.
 type address struct {
@@ -28,7 +35,8 @@ type address struct {
 // part as free lines. The first line is the street. When there are more
 // lines, the last one is the post town, which is the usual order of a UK
 // address, and the lines between them are the extra street part. The HMRC
-// office of a trader with a non-UK address is no address.
+// office of a trader with a non-UK address is no address. A last line with
+// the country or the postcode is dropped, because they have their own fields.
 func (a *address) toOrg() *org.Address {
 	if a == nil {
 		return nil
@@ -42,8 +50,16 @@ func (a *address) toOrg() *org.Address {
 	if len(lines) > 0 && strings.EqualFold(lines[0], hmrcOffice) {
 		return nil
 	}
+	postcode := strings.TrimSpace(a.Postcode)
+	for len(lines) > 1 {
+		last := lines[len(lines)-1]
+		if !countryLines[strings.ToUpper(last)] && !samePostcode(last, postcode) {
+			break
+		}
+		lines = lines[:len(lines)-1]
+	}
 	out := &org.Address{
-		Code:    cbc.Code(strings.TrimSpace(a.Postcode)),
+		Code:    cbc.Code(postcode),
 		Country: l10n.ISOCountryCode(strings.ToUpper(strings.TrimSpace(a.CountryCode))),
 	}
 	switch len(lines) {
@@ -59,4 +75,11 @@ func (a *address) toOrg() *org.Address {
 		return nil
 	}
 	return out
+}
+
+// samePostcode reports whether a line is the postcode, ignoring spaces and
+// case.
+func samePostcode(line, postcode string) bool {
+	squash := func(s string) string { return strings.ToUpper(strings.ReplaceAll(s, " ", "")) }
+	return postcode != "" && squash(line) == squash(postcode)
 }
