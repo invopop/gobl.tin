@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 
 	tin "github.com/invopop/gobl.tin"
@@ -29,9 +30,13 @@ func (r *hmrcRegister) verifier() (tin.Verifier, error) {
 	if r.clientID == "" {
 		return nil, nil
 	}
+	secret := os.Getenv(envHMRCSecret)
+	if secret == "" {
+		return nil, fmt.Errorf("--hmrc-client-id needs the client secret in %s", envHMRCSecret)
+	}
 	var opts []hmrc.Option
 	if r.sandbox {
 		opts = append(opts, hmrc.WithSandbox())
 	}
-	return hmrc.New(r.clientID, os.Getenv(envHMRCSecret), opts...), nil
+	return hmrc.New(r.clientID, secret, opts...), nil
 }

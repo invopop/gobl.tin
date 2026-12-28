@@ -15,6 +15,12 @@ func TestHMRCRegister(t *testing.T) {
 		assert.Nil(t, v)
 	})
 
+	t.Run("a client ID without the secret fails", func(t *testing.T) {
+		t.Setenv(envHMRCSecret, "")
+		_, err := (&hmrcRegister{clientID: "id"}).verifier()
+		assert.ErrorContains(t, err, envHMRCSecret)
+	})
+
 	t.Run("a client ID builds the HMRC verifier", func(t *testing.T) {
 		t.Setenv(envHMRCSecret, "secret")
 		v, err := (&hmrcRegister{clientID: "id", sandbox: true}).verifier()
