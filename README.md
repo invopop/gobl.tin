@@ -213,7 +213,7 @@ Exit codes:
 | 0 | Every printed report is valid. |
 | 1 | A report is not valid: an `invalid` check, or a party with no identifiers (`no identifiers to verify` on stderr). |
 | 2 | Some check is `unverified`: the register could not answer, or rejected the input. |
-| 3 | Usage, file or parse error, including a certificate that cannot be read. |
+| 3 | Usage, file or parse error, including a certificate that cannot be read or a missing HMRC client secret. |
 
 With `--party both`, code 2 wins over code 1: an `unverified` check in either report exits 2 even when the other report is invalid.
 

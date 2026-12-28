@@ -19,6 +19,17 @@ HMRC checks VAT numbers of 9 or 12 digits. The `GD` and `HA` codes of government
 
 The verifier uses the simple check, which takes only the VAT number, not the requester's own UK VAT number.
 
+## Results
+
+| HMRC answer | Status | Record |
+|---|---|---|
+| 200 | `valid` | registered name and address (see [Address](#address)) |
+| 404 with the code `NOT_FOUND` | `invalid` | none |
+| a `GD` or `HA` code | `unsupported`, without a request | none |
+
+- The tax ID is the VAT number that HMRC echoes.
+- `CheckedAt` is HMRC's `processingDate`.
+
 ## Address
 
 HMRC gives up to five free-text address lines, a postcode and a country code. The lines are upper case, and HMRC cuts them at 27 or 30 characters. The verifier maps them in this order:
@@ -37,8 +48,13 @@ Measured on 318 valid production answers on 2026-12-28: the `locality` is the po
 
 ## Errors
 
-- A 404 with the code `NOT_FOUND` is `invalid`. Any other 404 is `ErrServer`.
-- A 401 or 403 from the API, and a 400 or 401 from the token endpoint, are `ErrServer`: they are a configuration problem.
+- A 400 is `ErrInput`.
+- A 404 with a code other than `NOT_FOUND` is `ErrServer`.
+- A 401 or 403 from the API is `ErrServer`: it is a configuration problem. The verifier first gets a new token once on a 401.
+- A failure status from the token endpoint, such as a 400 or 401 for wrong credentials, is `ErrServer`.
+- A 429, from the API or the token endpoint, is a `RateLimitedError` with the delay of `Retry-After`, or one minute without it. HMRC allows 3 requests per second per application ([reference guide](https://www.tax.service.gov.uk/api-documentation/docs/reference-guide)).
+- Any other status is `ErrServer`.
+- No answer, or an answer that cannot be decoded, is `ErrNetwork`.
 
 ## Command line
 
