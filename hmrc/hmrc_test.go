@@ -412,6 +412,21 @@ func TestAddress(t *testing.T) {
 			&org.Address{Street: "20", Locality: "LONDON", Code: "EC2Y 9AR", Country: "GB"},
 		},
 		{
+			"a line for the attention of a person is dropped",
+			&address{Line1: "FAO JANE DOE", Line2: "VODAFONE HOUSE", Line3: "THE CONNECTION", Line4: "NEWBURY", Postcode: "RG14 2FN", CountryCode: "GB"},
+			&org.Address{Street: "VODAFONE HOUSE", StreetExtra: "THE CONNECTION", Locality: "NEWBURY", Code: "RG14 2FN", Country: "GB"},
+		},
+		{
+			"a care of line is dropped",
+			&address{Line1: "C/O FINANCE & PLANNING", Line2: "NEWCASTLE UNIVERSITY", Line3: "NEWCASTLE UPON TYNE", Postcode: "NE1 7RU", CountryCode: "GB"},
+			&org.Address{Street: "NEWCASTLE UNIVERSITY", Locality: "NEWCASTLE UPON TYNE", Code: "NE1 7RU", Country: "GB"},
+		},
+		{
+			"a word that starts like an attention line stays",
+			&address{Line1: "FAOLAN HOUSE", Line2: "LEEDS", Postcode: "LS1 1AA", CountryCode: "GB"},
+			&org.Address{Street: "FAOLAN HOUSE", Locality: "LEEDS", Code: "LS1 1AA", Country: "GB"},
+		},
+		{
 			"no street and no postcode is no address",
 			&address{CountryCode: "GB"},
 			nil,

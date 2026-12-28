@@ -65,6 +65,11 @@ var counties = upperSet(
 // "20" or "29A-30".
 var bareNumber = regexp.MustCompile(`^\d+[A-Za-z]?(-\d+[A-Za-z]?)?$`)
 
+// attentionLine matches a line that names the person or team that receives
+// HMRC's letters, such as "FAO ..." or "C/O ...". It is not part of the
+// trader's address.
+var attentionLine = regexp.MustCompile(`(?i)^(FAO|F\.A\.O|ATTN|ATTENTION|C/O|CARE OF)\b`)
+
 // address is the address that HMRC holds. Only line1 and countryCode are
 // always present.
 type address struct {
@@ -84,14 +89,15 @@ type address struct {
 // office of a trader with a non-UK address is no address. A last line with
 // the country or the postcode is dropped, because they have their own fields.
 // A county after the post town is the region. A line with only a house
-// number joins the street line after it.
+// number joins the street line after it. A line for the attention of a
+// person or a team is dropped.
 func (a *address) toOrg() *org.Address {
 	if a == nil {
 		return nil
 	}
 	var lines []string
 	for _, l := range []string{a.Line1, a.Line2, a.Line3, a.Line4, a.Line5} {
-		if l = strings.TrimSpace(l); l != "" {
+		if l = strings.TrimSpace(l); l != "" && !attentionLine.MatchString(l) {
 			lines = append(lines, l)
 		}
 	}
