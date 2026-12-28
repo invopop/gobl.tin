@@ -21,14 +21,19 @@ The verifier uses the simple check, which takes only the VAT number, not the req
 
 ## Address
 
-HMRC gives up to five address lines, a postcode and a country code:
+HMRC gives up to five free-text address lines, a postcode and a country code. The lines are upper case, and HMRC cuts them at 27 or 30 characters. The verifier maps them in this order:
 
-- The first line is the `street`.
-- When there are more lines, the last one is the `locality` (the post town).
-- The lines between them are the `street_extra`, joined with commas.
-- The postcode is the `code`, and the country code is the `country`.
+1. A line for the attention of a person or a team (`FAO`, `ATTN`, `C/O`) is dropped. It is not part of the trader's address.
+2. When the first line is `HM REVENUE AND CUSTOMS`, there is no address. HMRC gives its own office for a trader with a non-UK address ([GOV.UK](https://www.gov.uk/government/publications/check-a-uk-vat-number-service-availability-and-issues/check-a-uk-vat-number-service-availability-and-issues)).
+3. A last line with the country (`UNITED KINGDOM`, `ENGLAND`) or the postcode is dropped, because they have their own fields.
+4. A county after the post town is the `region`. County names that are also towns, such as Durham, are not in the county list.
+5. A line with only a house number, such as `20`, joins the next line, unless that line is the post town.
+6. The first line is the `street`. When there are more lines, the last one is the `locality` (the post town), and the lines between are the `street_extra`, joined with commas.
+7. The postcode is the `code`, and the country code is the `country`.
 
-Empty lines are skipped. An address with no street and no postcode is no address. The sandbox gives only one line, so the mapping of more lines is not yet checked against real answers.
+Empty lines are skipped. An address with no street and no postcode is no address.
+
+Measured on 318 valid production answers on 2026-12-28: the `locality` is the post town in 313 of 315 addresses. The `street` is a building or a unit in 151 of them, because a UK address starts with the building name, and a department, such as `FINANCE DEPARTMENT`, in 28. Both stay as HMRC gives them. A list of department words was rejected: it also matches building names such as `FINANCE HOUSE`.
 
 ## Errors
 
