@@ -1,0 +1,54 @@
+package hmrc
+
+import (
+	"strings"
+
+	"github.com/invopop/gobl/cbc"
+	"github.com/invopop/gobl/l10n"
+	"github.com/invopop/gobl/org"
+)
+
+// address is the address that HMRC holds. Only line1 and countryCode are
+// always present.
+type address struct {
+	Line1       string `json:"line1"`
+	Line2       string `json:"line2"`
+	Line3       string `json:"line3"`
+	Line4       string `json:"line4"`
+	Line5       string `json:"line5"`
+	Postcode    string `json:"postcode"`
+	CountryCode string `json:"countryCode"`
+}
+
+// toOrg maps the HMRC address onto a GOBL address. HMRC gives the street
+// part as free lines. The first line is the street. When there are more
+// lines, the last one is the post town, which is the usual order of a UK
+// address, and the lines between them are the extra street part.
+func (a *address) toOrg() *org.Address {
+	if a == nil {
+		return nil
+	}
+	var lines []string
+	for _, l := range []string{a.Line1, a.Line2, a.Line3, a.Line4, a.Line5} {
+		if l = strings.TrimSpace(l); l != "" {
+			lines = append(lines, l)
+		}
+	}
+	out := &org.Address{
+		Code:    cbc.Code(strings.TrimSpace(a.Postcode)),
+		Country: l10n.ISOCountryCode(strings.ToUpper(strings.TrimSpace(a.CountryCode))),
+	}
+	switch len(lines) {
+	case 0:
+	case 1:
+		out.Street = lines[0]
+	default:
+		out.Street = lines[0]
+		out.StreetExtra = strings.Join(lines[1:len(lines)-1], ", ")
+		out.Locality = lines[len(lines)-1]
+	}
+	if out.Street == "" && out.Code == "" {
+		return nil
+	}
+	return out
+}
