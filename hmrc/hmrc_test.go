@@ -397,6 +397,21 @@ func TestAddress(t *testing.T) {
 			&org.Address{Street: "TOWN HALL", StreetExtra: "1 MARKET PLACE", Locality: "DURHAM", Code: "DH1 3NJ", Country: "GB"},
 		},
 		{
+			"a line with only a house number joins the street",
+			&address{Line1: "20", Line2: "ROPEMAKER STREET", Line3: "LONDON", Postcode: "EC2Y 9AR", CountryCode: "GB"},
+			&org.Address{Street: "20 ROPEMAKER STREET", Locality: "LONDON", Code: "EC2Y 9AR", Country: "GB"},
+		},
+		{
+			"a range of house numbers joins the street",
+			&address{Line1: "29A-30", Line2: "MONMOUTH STREET", Line3: "BATH", Postcode: "BA1 2AP", CountryCode: "GB"},
+			&org.Address{Street: "29A-30 MONMOUTH STREET", Locality: "BATH", Code: "BA1 2AP", Country: "GB"},
+		},
+		{
+			"a house number never joins the post town",
+			&address{Line1: "20", Line2: "LONDON", Postcode: "EC2Y 9AR", CountryCode: "GB"},
+			&org.Address{Street: "20", Locality: "LONDON", Code: "EC2Y 9AR", Country: "GB"},
+		},
+		{
 			"no street and no postcode is no address",
 			&address{CountryCode: "GB"},
 			nil,

@@ -1,6 +1,7 @@
 package hmrc
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/invopop/gobl/cbc"
@@ -60,6 +61,10 @@ var counties = upperSet(
 	"CO LONDONDERRY", "COUNTY TYRONE", "CO TYRONE",
 )
 
+// bareNumber matches a line with only a house number or a range, such as
+// "20" or "29A-30".
+var bareNumber = regexp.MustCompile(`^\d+[A-Za-z]?(-\d+[A-Za-z]?)?$`)
+
 // address is the address that HMRC holds. Only line1 and countryCode are
 // always present.
 type address struct {
@@ -78,7 +83,8 @@ type address struct {
 // address, and the lines between them are the extra street part. The HMRC
 // office of a trader with a non-UK address is no address. A last line with
 // the country or the postcode is dropped, because they have their own fields.
-// A county after the post town is the region.
+// A county after the post town is the region. A line with only a house
+// number joins the street line after it.
 func (a *address) toOrg() *org.Address {
 	if a == nil {
 		return nil
@@ -108,6 +114,7 @@ func (a *address) toOrg() *org.Address {
 		out.Region = lines[len(lines)-1]
 		lines = lines[:len(lines)-1]
 	}
+	lines = joinNumbers(lines)
 	switch len(lines) {
 	case 0:
 	case 1:
@@ -128,6 +135,21 @@ func (a *address) toOrg() *org.Address {
 func samePostcode(line, postcode string) bool {
 	squash := func(s string) string { return strings.ToUpper(strings.ReplaceAll(s, " ", "")) }
 	return postcode != "" && squash(line) == squash(postcode)
+}
+
+// joinNumbers joins a line with only a house number to the next line, when
+// that line is not the post town.
+func joinNumbers(lines []string) []string {
+	out := make([]string, 0, len(lines))
+	for i := 0; i < len(lines); i++ {
+		if bareNumber.MatchString(lines[i]) && i+1 < len(lines)-1 {
+			out = append(out, lines[i]+" "+lines[i+1])
+			i++
+			continue
+		}
+		out = append(out, lines[i])
+	}
+	return out
 }
 
 func upperSet(names ...string) map[string]bool {
