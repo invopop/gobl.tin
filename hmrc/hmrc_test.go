@@ -377,6 +377,26 @@ func TestAddress(t *testing.T) {
 			&org.Address{Street: "ENGLAND", Country: "GB"},
 		},
 		{
+			"a county after the post town is the region",
+			&address{Line1: "CARNIVAL HOUSE", Line2: "100 HARBOUR PARADE", Line3: "SOUTHAMPTON", Line4: "HAMPSHIRE", Postcode: "SO15 1ST", CountryCode: "GB"},
+			&org.Address{Street: "CARNIVAL HOUSE", StreetExtra: "100 HARBOUR PARADE", Locality: "SOUTHAMPTON", Region: "HAMPSHIRE", Code: "SO15 1ST", Country: "GB"},
+		},
+		{
+			"the county comes before a dropped country line",
+			&address{Line1: "BRADFORD ROYAL INFIRMARY", Line2: "DUCKWORTH LANE", Line3: "BRADFORD", Line4: "WEST YORKSHIRE", Line5: "UNITED KINGDOM", Postcode: "BD9 6RJ", CountryCode: "GB"},
+			&org.Address{Street: "BRADFORD ROYAL INFIRMARY", StreetExtra: "DUCKWORTH LANE", Locality: "BRADFORD", Region: "WEST YORKSHIRE", Code: "BD9 6RJ", Country: "GB"},
+		},
+		{
+			"a county after the street alone stays the locality",
+			&address{Line1: "1 HIGH STREET", Line2: "Kent", Postcode: "CT1 1AA", CountryCode: "GB"},
+			&org.Address{Street: "1 HIGH STREET", Locality: "Kent", Code: "CT1 1AA", Country: "GB"},
+		},
+		{
+			"a town with a county name stays the locality",
+			&address{Line1: "TOWN HALL", Line2: "1 MARKET PLACE", Line3: "DURHAM", Postcode: "DH1 3NJ", CountryCode: "GB"},
+			&org.Address{Street: "TOWN HALL", StreetExtra: "1 MARKET PLACE", Locality: "DURHAM", Code: "DH1 3NJ", Country: "GB"},
+		},
+		{
 			"no street and no postcode is no address",
 			&address{CountryCode: "GB"},
 			nil,

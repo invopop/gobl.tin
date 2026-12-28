@@ -19,6 +19,47 @@ var countryLines = map[string]bool{
 	"ENGLAND": true, "SCOTLAND": true, "WALES": true, "NORTHERN IRELAND": true,
 }
 
+// counties are the UK county names, current and former, that traders give
+// after the post town, with their usual short forms. Names that are also
+// towns, such as Durham or Armagh, are left out.
+var counties = upperSet(
+	// England
+	"AVON", "BEDFORDSHIRE", "BEDS", "BERKSHIRE", "BERKS", "BUCKINGHAMSHIRE", "BUCKS",
+	"CAMBRIDGESHIRE", "CAMBS", "CHESHIRE", "CLEVELAND", "CORNWALL", "COUNTY DURHAM",
+	"CO DURHAM", "CO. DURHAM", "CUMBERLAND", "CUMBRIA", "DERBYSHIRE", "DEVON", "DORSET",
+	"EAST RIDING OF YORKSHIRE", "EAST YORKSHIRE", "EAST SUSSEX", "E SUSSEX", "ESSEX",
+	"GLOUCESTERSHIRE", "GLOS", "GREATER LONDON", "GREATER MANCHESTER", "HAMPSHIRE",
+	"HANTS", "HEREFORDSHIRE", "HERTFORDSHIRE", "HERTS", "HUMBERSIDE", "NORTH HUMBERSIDE",
+	"SOUTH HUMBERSIDE", "HUNTINGDONSHIRE", "ISLE OF WIGHT", "KENT", "LANCASHIRE", "LANCS",
+	"LEICESTERSHIRE", "LEICS", "LINCOLNSHIRE", "LINCS", "MERSEYSIDE", "MIDDLESEX", "MIDDX",
+	"NORFOLK", "NORTH YORKSHIRE", "N YORKS", "NORTH SOMERSET", "NORTHAMPTONSHIRE",
+	"NORTHANTS", "NORTHUMBERLAND", "NOTTINGHAMSHIRE", "NOTTS", "OXFORDSHIRE", "OXON",
+	"RUTLAND", "SHROPSHIRE", "SALOP", "SOMERSET", "SOUTH YORKSHIRE", "S YORKS",
+	"STAFFORDSHIRE", "STAFFS", "SUFFOLK", "SURREY", "SUSSEX", "TYNE AND WEAR", "TYNE & WEAR",
+	"WARWICKSHIRE", "WEST MIDLANDS", "W MIDLANDS", "WEST SUSSEX", "W SUSSEX",
+	"WEST YORKSHIRE", "W YORKS", "WESTMORLAND", "WILTSHIRE", "WILTS", "WORCESTERSHIRE",
+	"WORCS", "YORKSHIRE",
+	// Wales
+	"ANGLESEY", "ISLE OF ANGLESEY", "CARMARTHENSHIRE", "CEREDIGION", "CLWYD",
+	"DENBIGHSHIRE", "DYFED", "FLINTSHIRE", "GLAMORGAN", "MID GLAMORGAN", "SOUTH GLAMORGAN",
+	"WEST GLAMORGAN", "VALE OF GLAMORGAN", "GWENT", "GWYNEDD", "MONMOUTHSHIRE",
+	"PEMBROKESHIRE", "POWYS",
+	// Scotland
+	"ABERDEENSHIRE", "ANGUS", "ARGYLL", "ARGYLL AND BUTE", "AYRSHIRE", "NORTH AYRSHIRE",
+	"SOUTH AYRSHIRE", "EAST AYRSHIRE", "BANFFSHIRE", "BERWICKSHIRE", "BORDERS",
+	"SCOTTISH BORDERS", "CAITHNESS", "CLACKMANNANSHIRE", "DUMFRIES AND GALLOWAY",
+	"DUMFRIESSHIRE", "DUNBARTONSHIRE", "EAST DUNBARTONSHIRE", "WEST DUNBARTONSHIRE",
+	"EAST LOTHIAN", "FIFE", "HIGHLAND", "INVERNESS-SHIRE", "KINCARDINESHIRE",
+	"LANARKSHIRE", "NORTH LANARKSHIRE", "SOUTH LANARKSHIRE", "LOTHIAN", "MIDLOTHIAN",
+	"MORAY", "MORAYSHIRE", "ORKNEY", "PERTH AND KINROSS", "PERTHSHIRE", "RENFREWSHIRE",
+	"EAST RENFREWSHIRE", "ROSS-SHIRE", "ROXBURGHSHIRE", "SHETLAND", "STIRLINGSHIRE",
+	"SUTHERLAND", "WEST LOTHIAN",
+	// Northern Ireland
+	"COUNTY ANTRIM", "CO ANTRIM", "CO. ANTRIM", "COUNTY ARMAGH", "CO ARMAGH", "COUNTY DOWN",
+	"CO DOWN", "CO. DOWN", "COUNTY FERMANAGH", "CO FERMANAGH", "COUNTY LONDONDERRY",
+	"CO LONDONDERRY", "COUNTY TYRONE", "CO TYRONE",
+)
+
 // address is the address that HMRC holds. Only line1 and countryCode are
 // always present.
 type address struct {
@@ -37,6 +78,7 @@ type address struct {
 // address, and the lines between them are the extra street part. The HMRC
 // office of a trader with a non-UK address is no address. A last line with
 // the country or the postcode is dropped, because they have their own fields.
+// A county after the post town is the region.
 func (a *address) toOrg() *org.Address {
 	if a == nil {
 		return nil
@@ -62,6 +104,10 @@ func (a *address) toOrg() *org.Address {
 		Code:    cbc.Code(postcode),
 		Country: l10n.ISOCountryCode(strings.ToUpper(strings.TrimSpace(a.CountryCode))),
 	}
+	if len(lines) > 2 && counties[strings.ToUpper(lines[len(lines)-1])] {
+		out.Region = lines[len(lines)-1]
+		lines = lines[:len(lines)-1]
+	}
 	switch len(lines) {
 	case 0:
 	case 1:
@@ -82,4 +128,12 @@ func (a *address) toOrg() *org.Address {
 func samePostcode(line, postcode string) bool {
 	squash := func(s string) string { return strings.ToUpper(strings.ReplaceAll(s, " ", "")) }
 	return postcode != "" && squash(line) == squash(postcode)
+}
+
+func upperSet(names ...string) map[string]bool {
+	set := make(map[string]bool, len(names))
+	for _, n := range names {
+		set[strings.ToUpper(n)] = true
+	}
+	return set
 }
