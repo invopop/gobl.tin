@@ -44,7 +44,7 @@ HMRC gives up to five free-text address lines, a postcode and a country code. Th
 
 Empty lines are skipped. An address with no street and no postcode is no address.
 
-Measured on 318 valid production answers on 2026-12-28: the `locality` is the post town in 313 of 315 addresses. The `street` is a building or a unit in 151 of them, because a UK address starts with the building name, and a department, such as `FINANCE DEPARTMENT`, in 28. Both stay as HMRC gives them. A list of department words was rejected: it also matches building names such as `FINANCE HOUSE`.
+Measured on 318 valid production answers on 2026-12-28: the `locality` is the post town in 314 of 315 addresses. The `street` is a building or a unit in 151 of them, because a UK address starts with the building name, and a department, such as `FINANCE DEPARTMENT`, in 28. Both stay as HMRC gives them. A list of department words was rejected: it also matches building names such as `FINANCE HOUSE`.
 
 ## Errors
 

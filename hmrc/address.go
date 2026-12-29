@@ -21,13 +21,14 @@ var countryLines = map[string]bool{
 }
 
 // counties are the UK county names, current and former, that traders give
-// after the post town, with their usual short forms. Names that are also
-// towns, such as Durham or Armagh, are left out.
+// after the post town, with their usual short forms. They are compared
+// without dots, so "CO. ANTRIM" is "CO ANTRIM". Names that are also towns,
+// such as Durham or Armagh, are left out.
 var counties = upperSet(
 	// England
 	"AVON", "BEDFORDSHIRE", "BEDS", "BERKSHIRE", "BERKS", "BUCKINGHAMSHIRE", "BUCKS",
 	"CAMBRIDGESHIRE", "CAMBS", "CHESHIRE", "CLEVELAND", "CORNWALL", "COUNTY DURHAM",
-	"CO DURHAM", "CO. DURHAM", "CUMBERLAND", "CUMBRIA", "DERBYSHIRE", "DEVON", "DORSET",
+	"CO DURHAM", "CUMBERLAND", "CUMBRIA", "DERBYSHIRE", "DEVON", "DORSET",
 	"EAST RIDING OF YORKSHIRE", "EAST YORKSHIRE", "EAST SUSSEX", "E SUSSEX", "ESSEX",
 	"GLOUCESTERSHIRE", "GLOS", "GREATER LONDON", "GREATER MANCHESTER", "HAMPSHIRE",
 	"HANTS", "HEREFORDSHIRE", "HERTFORDSHIRE", "HERTS", "HUMBERSIDE", "NORTH HUMBERSIDE",
@@ -56,9 +57,9 @@ var counties = upperSet(
 	"EAST RENFREWSHIRE", "ROSS-SHIRE", "ROXBURGHSHIRE", "SHETLAND", "STIRLINGSHIRE",
 	"SUTHERLAND", "WEST LOTHIAN",
 	// Northern Ireland
-	"COUNTY ANTRIM", "CO ANTRIM", "CO. ANTRIM", "COUNTY ARMAGH", "CO ARMAGH", "COUNTY DOWN",
-	"CO DOWN", "CO. DOWN", "COUNTY FERMANAGH", "CO FERMANAGH", "COUNTY LONDONDERRY",
-	"CO LONDONDERRY", "COUNTY TYRONE", "CO TYRONE",
+	"COUNTY ANTRIM", "CO ANTRIM", "COUNTY ARMAGH", "CO ARMAGH", "COUNTY DOWN", "CO DOWN",
+	"COUNTY FERMANAGH", "CO FERMANAGH", "COUNTY LONDONDERRY", "CO LONDONDERRY",
+	"COUNTY DERRY", "CO DERRY", "COUNTY TYRONE", "CO TYRONE",
 )
 
 // bareNumber matches a line with only a house number or a range, such as
@@ -116,7 +117,7 @@ func (a *address) toOrg() *org.Address {
 		Code:    cbc.Code(postcode),
 		Country: l10n.ISOCountryCode(strings.ToUpper(strings.TrimSpace(a.CountryCode))),
 	}
-	if len(lines) > 2 && counties[strings.ToUpper(lines[len(lines)-1])] {
+	if len(lines) > 2 && counties[strings.ToUpper(strings.ReplaceAll(lines[len(lines)-1], ".", ""))] {
 		out.Region = lines[len(lines)-1]
 		lines = lines[:len(lines)-1]
 	}

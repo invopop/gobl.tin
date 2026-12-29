@@ -60,6 +60,11 @@ func TestAddress(t *testing.T) {
 			&org.Address{Street: "BRADFORD ROYAL INFIRMARY", StreetExtra: "DUCKWORTH LANE", Locality: "BRADFORD", Region: "WEST YORKSHIRE", Code: "BD9 6RJ", Country: "GB"},
 		},
 		{
+			"a county with a dot is a county",
+			&address{Line1: "1 MAIN STREET", Line2: "OMAGH", Line3: "CO. TYRONE", Postcode: "BT78 1AA", CountryCode: "GB"},
+			&org.Address{Street: "1 MAIN STREET", Locality: "OMAGH", Region: "CO. TYRONE", Code: "BT78 1AA", Country: "GB"},
+		},
+		{
 			"a county after the street alone stays the locality",
 			&address{Line1: "1 HIGH STREET", Line2: "Kent", Postcode: "CT1 1AA", CountryCode: "GB"},
 			&org.Address{Street: "1 HIGH STREET", Locality: "Kent", Code: "CT1 1AA", Country: "GB"},
